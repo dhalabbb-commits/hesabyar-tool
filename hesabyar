@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>حساب‌یار | محاسبه هوشمند تخفیف</title>
+<meta name="description" content="با حساب‌یار قیمت نهایی، درصد تخفیف و میزان صرفه‌جویی خود را رایگان محاسبه کنید.">
+<meta name="theme-color" content="#081713">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+ --bg:#081713;
+ --panel:#10251e;
+ --green:#20d69a;
+ --gold:#e8c77b;
+ --white:#f4fff9;
+ --muted:#a2b8ad;
+}
+
+* {
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+ font-family:'Vazirmatn',Tahoma,sans-serif;
+ background:var(--bg);
+ color:var(--white);
+ min-height:100vh;
+ overflow-x:hidden;
+}
+
+body::before {
+ content:"";
+ position:fixed;
+ width:350px;
+ height:350px;
+ background:#00d89a;
+ filter:blur(140px);
+ opacity:.16;
+ top:-120px;
+ right:-100px;
+ z-index:-1;
+}
+
+body::after {
+ content:"";
+ position:fixed;
+ width:300px;
+ height:300px;
+ background:#b58b40;
+ filter:blur(140px);
+ opacity:.12;
+ bottom:-100px;
+ left:-100px;
+ z-index:-1;
+}
+
+header {
+ max-width:1100px;
+ margin:auto;
+ padding:22px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo {
+ font-size:25px;
+ font-weight:900;
+ color:var(--green);
+ text-shadow:0 0 20px #20d69a55;
+}
+
+.logo span { color:var(--gold); }
+
+nav {
+ display:flex;
+ gap:22px;
+}
+
+nav a {
+ color:var(--muted);
+ text-decoration:none;
+ font-size:13px;
+ transition:.3s;
+}
+
+nav a:hover { color:var(--green); }
+
+.hero {
+ text-align:center;
+ padding:65px 20px 45px;
+}
+
+.tag {
+ display:inline-block;
+ padding:7px 17px;
+ border:1px solid #20d69a55;
+ background:#20d69a12;
+ color:var(--green);
+ border-radius:30px;
+ font-size:12px;
+ margin-bottom:22px;
+}
+
+.hero h1 {
+ font-size:clamp(30px,6vw,52px);
+ font-weight:900;
+ line-height:1.6;
+}
+
+.hero h1 span {
+ color:var(--green);
+ text-shadow:0 0 30px #20d69a55;
+}
+
+.hero p {
+ color:var(--muted);
+ margin-top:15px;
+ font-size:14px;
+}
+
+.container {
+ width:min(950px,92%);
+ margin:auto;
+}
+
+.cards {
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:15px;
+ margin:35px 0;
+}
+
+.stat {
+ background:linear-gradient(145deg,#16372c,#0d201a);
+ border:1px solid #ffffff12;
+ padding:22px 12px;
+ border-radius:18px;
+ text-align:center;
+ box-shadow:0 12px 30px #0005,inset 0 1px 0 #ffffff15;
+ transition:.35s;
+}
+
+.stat:hover {
+ transform:translateY(-8px) rotateX(5deg);
+ border-color:#20d69a66;
+}
+
+.stat .symbol {
+ font-size:25px;
+ margin-bottom:8px;
+}
+
+.stat strong {
+ display:block;
+ font-size:17px;
+ color:var(--gold);
+}
+
+.stat small {
+ color:var(--muted);
+ font-size:11px;
+}
+
+.calculator {
+ background:linear-gradient(145deg,#153329,#0c1c17);
+ border:1px solid #ffffff1b;
+ border-radius:25px;
+ padding:30px;
+ box-shadow:
+ 0 25px 60px #0008,
+ inset 0 1px 0 #ffffff19,
+ inset 0 -1px 0 #0005;
+ position:relative;
+ overflow:hidden;
+}
+
+.calculator::before {
+ content:"";
+ position:absolute;
+ width:180px;
+ height:180px;
+ background:#20d69a;
+ filter:blur(100px);
+ opacity:.12;
+ top:-70px;
+ left:-60px;
+ pointer-events:none;
+}
+
+.calculator h2 {
+ font-size:23px;
+ margin-bottom:8px;
+ position:relative;
+}
+
+.subtitle {
+ color:var(--muted);
+ font-size:12px;
+ margin-bottom:25px;
+}
+
+.field { margin-bottom:20px; }
+
+label {
+ display:block;
+ font-size:13px;
+ margin-bottom:9px;
+ color:#d8e8df;
+}
+
+.input-wrap { position:relative; }
+
+input {
+ width:100%;
+ padding:17px;
+ background:#071711;
+ border:1px solid #ffffff20;
+ border-radius:13px;
+ color:white;
+ font-family:inherit;
+ font-size:17px;
+ outline:none;
+ transition:.3s;
+}
+
+input:focus {
+ border-color:var(--green);
+ box-shadow:0 0 0 4px #20d69a18;
+}
+
+.unit {
+ position:absolute;
+ left:15px;
+ top:50%;
+ transform:translateY(-50%);
+ color:var(--muted);
+ font-size:11px;
+ pointer-events:none;
+}
+
+.actions {
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
+.btn {
+ border:0;
+ border-radius:12px;
+ padding:15px 20px;
+ font-family:inherit;
+ font-size:14px;
+ font-weight:700;
+ cursor:pointer;
+ transition:.3s;
+}
+
+.primary {
+ flex:1;
+ background:linear-gradient(135deg,#2ce4a8,#0eaa77);
+ color:#062016;
+ box-shadow:0 8px 25px #20d69a35;
+}
+
+.primary:hover {
+ transform:translateY(-3px);
+ box-shadow:0 12px 30px #20d69a55;
+}
+
+.secondary {
+ background:#ffffff12;
+ border:1px solid #ffffff20;
+ color:white;
+}
+
+.secondary:hover { background:#ffffff22; }
+
+.error {
+ display:none;
+ color:#ff8585;
+ font-size:12px;
+ margin-top:14px;
+}
+
+.result {
+ display:none;
+ margin-top:25px;
+ padding:22px;
+ background:linear-gradient(135deg,#123c2c,#0d2a20);
+ border:1px solid #20d69a66;
+ border-radius:18px;
+ animation:appear .5s ease;
+}
+
+.result.show { display:block; }
+
+@keyframes appear {
+ from {opacity:0;transform:translateY(15px);}
+ to {opacity:1;transform:translateY(0);}
+}
+
+.result-title {
+ color:var(--muted);
+ font-size:12px;
+}
+
+.final-price {
+ color:var(--green);
+ font-size:clamp(25px,5vw,37px);
+ font-weight:900;
+ margin:8px 0 18px;
+ overflow-wrap:anywhere;
+}
+
+.result-grid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.result-item {
+ background:#ffffff0d;
+ padding:13px;
+ border-radius:12px;
+ font-size:12px;
+}
+
+.result-item strong {
+ display:block;
+ color:var(--gold);
+ margin-top:5px;
+ font-size:15px;
+ overflow-wrap:anywhere;
+}
+
+.result button { width:100%; margin-top:15px; }
+
+.section {
+ margin:55px 0;
+}
+
+.section h2 {
+ font-size:23px;
+ margin-bottom:20px;
+}
+
+.info-grid {
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px;
+}
+
+.info-card {
+ padding:22px;
+ border:1px solid #ffffff12;
+ background:linear-gradient(145deg,#142d23,#0b1c16);
+ border-radius:18px;
+ box-shadow:0 15px 35px #0004;
+ transition:.3s;
+}
+
+.info-card:hover { transform:translateY(-5px); }
+
+.info-card h3 {
+ color:var(--gold);
+ margin-bottom:10px;
+ font-size:16px;
+}
+
+.info-card p {
+ color:var(--muted);
+ font-size:13px;
+ line-height:2.2;
+}
+
+.faq {
+ border-bottom:1px solid #ffffff17;
+ padding:16px 0;
+}
+
+.faq summary {
+ cursor:pointer;
+ font-size:14px;
+ font-weight:600;
+}
+
+.faq p {
+ color:var(--muted);
+ font-size:13px;
+ margin-top:12px;
+ line-height:2;
+}
+
+footer {
+ margin-top:70px;
+ padding:35px 15px;
+ text-align:center;
+ background:#06110d;
+ border-top:1px solid #ffffff12;
+}
+
+footer strong {
+ color:var(--green);
+ font-size:20px;
+}
+
+footer p {
+ color:var(--muted);
+ font-size:12px;
+ margin-top:8px;
+}
+
+@media(max-width:600px) {
+ header {padding:17px 15px;}
+ nav {gap:12px;}
+ nav a {font-size:11px;}
+ .hero {padding:45px 15px 25px;}
+ .cards {gap:8px;}
+ .stat {padding:15px 5px;}
+ .stat strong {font-size:13px;}
+ .stat small {font-size:10px;}
+ .calculator {padding:22px 17px;}
+ .info-grid {grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">حساب<span>‌یار.</span></div>
+ <nav>
+  <a href="#calculator">محاسبه‌گر</a>
+  <a href="#guide">راهنما</a>
+  <a href="#faq">سؤالات</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <div class="tag">✦ ابزار هوشمند و رایگان</div>
+ <h1>هوشمندانه خرید کن،<br><span>بیشتر پس‌انداز کن!</span></h1>
+ <p>محاسبه قیمت، تخفیف و صرفه‌جویی فقط در چند ثانیه</p>
+</section>
+
+<main class="container">
+
+<div class="cards">
+ <div class="stat">
+  <div class="symbol">🧮</div>
+  <strong>محاسبه سریع</strong>
+  <small>نتیجه در چند ثانیه</small>
+ </div>
+ <div class="stat">
+  <div class="symbol">💎</div>
+  <strong>کاملاً رایگان</strong>
+  <small>بدون ثبت‌نام</small>
+ </div>
+ <div class="stat">
+  <div class="symbol">📱</div>
+  <strong>همیشه در دسترس</strong>
+  <small>مناسب موبایل</small>
+ </div>
+</div>
+
+<section class="calculator" id="calculator">
+
+ <h2>✦ محاسبه‌گر تخفیف</h2>
+ <p class="subtitle">اطلاعات خرید خود را وارد کنید</p>
+
+ <div class="field">
+  <label for="price">قیمت اولیه محصول</label>
+  <div class="input-wrap">
+   <input id="price" type="number"
+   min="0" inputmode="numeric"
+   placeholder="مثلاً 2500000">
+   <span class="unit">تومان</span>
+  </div>
+ </div>
+
+ <div class="field">
+  <label for="discount">میزان تخفیف</label>
+  <div class="input-wrap">
+   <input id="discount" type="number"
+   min="0" max="100" step="any"
+   inputmode="decimal"
+   placeholder="مثلاً 25">
+   <span class="unit">درصد</span>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="btn primary" onclick="calculate()">
+   محاسبه قیمت نهایی ✦
+  </button>
+  <button class="btn secondary" onclick="resetCalc()">
+   پاک کردن
+  </button>
+ </div>
+
+ <div class="error" id="error">
+  لطفاً قیمت مثبت و تخفیف بین صفر تا صد وارد کنید.
+ </div>
+
+ <div class="result" id="result">
+  <div class="result-title">قیمت نهایی قابل پرداخت</div>
+  <div class="final-price" id="finalPrice">۰ تومان</div>
+
+  <div class="result-grid">
+   <div class="result-item">
+    مبلغ تخفیف
+    <strong id="saving">۰ تومان</strong>
+   </div>
+   <div class="result-item">
+    قیمت اولیه
+    <strong id="original">۰ تومان</strong>
+   </div>
+  </div>
+
+  <button class="btn primary" onclick="copyResult()">
+   کپی نتیجه 📋
+  </button>
+ </div>
+
+</section>
+
+<section class="section" id="guide">
+ <h2>چرا از حساب‌یار استفاده کنیم؟</h2>
+
+ <div class="info-grid">
+  <div class="info-card">
+   <h3>⚡ محاسبه آسان</h3>
+   <p>بدون فرمول‌های پیچیده، قیمت نهایی خرید خود را محاسبه کنید.</p>
+  </div>
+
+  <div class="info-card">
+   <h3>💰 مدیریت هزینه</h3>
+   <p>قبل از خرید بدانید چقدر تخفیف گرفته‌اید و چقدر پول ذخیره می‌کنید.</p>
+  </div>
+
+  <div class="info-card">
+   <h3>📱 طراحی واکنش‌گرا</h3>
+   <p>در گوشی، تبلت و کامپیوتر به راحتی از حساب‌یار استفاده کنید.</p>
+  </div>
+
+  <div class="info-card">
+   <h3>🔒 بدون ثبت اطلاعات</h3>
+   <p>محاسبات در مرورگر شما انجام می‌شود و نیازی به ساخت حساب کاربری نیست.</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="faq">
+ <h2>سؤالات متداول</h2>
+
+ <details class="faq">
+  <summary>آیا حساب‌یار رایگان است؟</summary>
+  <p>بله، استفاده از این ابزار رایگان است.</p>
+ </details>
+
+ <details class="faq">
+  <summary>آیا نیاز به ثبت‌نام دارم؟</summary>
+  <p>خیر، بدون ثبت‌نام می‌توانید محاسبه انجام دهید.</p>
+ </details>
+
+ <details class="faq">
+  <summary>آیا با گوشی کار می‌کند؟</summary>
+  <p>بله، سایت برای صفحه‌نمایش موبایل و کامپیوتر طراحی شده است.</p>
+ </details>
+
+ <details class="faq">
+  <summary>چطور مبلغ تخفیف را محاسبه کنم؟</summary>
+  <p>قیمت اولیه و درصد تخفیف را وارد کنید و روی دکمه محاسبه بزنید.</p>
+ </details>
+</section>
+
+</main>
+
+<footer>
+ <strong>حساب‌یار.</strong>
+ <p>ابزارهای هوشمند برای زندگی آسان‌تر</p>
+ <p>© حساب‌یار - تمامی حقوق محفوظ است.</p>
+</footer>
+
+<script>
+let resultText = "";
+
+function formatNumber(n) {
+ return Math.round(n).toLocaleString("fa-IR");
+}
+
+function calculate() {
+ const priceValue = document.getElementById("price").value.trim();
+ const discountValue = document.getElementById("discount").value.trim();
+
+ const price = Number(priceValue);
+ const discount = Number(discountValue);
+
+ const error = document.getElementById("error");
+ const result = document.getElementById("result");
+
+ error.style.display = "none";
+ result.classList.remove("show");
+
+ if (
+  priceValue === "" || discountValue === "" ||
+  !Number.isFinite(price) ||
+  !Number.isFinite(discount) ||
+  price <= 0 || discount < 0 || discount > 100
+ ) {
+  error.style.display = "block";
+  return;
+ }
+
+ const saving = price * discount / 100;
+ const final = price - saving;
+
+ document.getElementById("finalPrice").innerText =
+  formatNumber(final) + " تومان";
+
+ document.getElementById("saving").innerText =
+  formatNumber(saving) + " تومان";
+
+ document.getElementById("original").innerText =
+  formatNumber(price) + " تومان";
+
+ resultText =
+  "قیمت اولیه: " + formatNumber(price) + " تومان\n" +
+  "درصد تخفیف: " + discount + "%\n" +
+  "مبلغ تخفیف: " + formatNumber(saving) + " تومان\n" +
+  "قیمت نهایی: " + formatNumber(final) + " تومان";
+
+ result.classList.add("show");
+}
+
+function resetCalc() {
+ document.getElementById("price").value = "";
+ document.getElementById("discount").value = "";
+ document.getElementById("result").classList.remove("show");
+ document.getElementById("error").style.display = "none";
+ resultText = "";
+}
+
+function copyResult() {
+ if (!resultText) return;
+
+ if (navigator.clipboard && window.isSecureContext) {
+  navigator.clipboard.writeText(resultText)
+   .then(() => alert("نتیجه با موفقیت کپی شد."))
+   .catch(() => alert(resultText));
+ } else {
+  alert(resultText);
+ }
+}
+</script>
+
+</body>
+</html>
